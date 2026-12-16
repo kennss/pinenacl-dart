@@ -1,4 +1,28 @@
 # Changelog
+## v0.6.0+calidalab.2 (fork: kennss/pinenacl-dart)
+- Constant-time fixes found in Flutter's arm64 AOT output (Android ELF and
+  iOS assembly from Flutter 3.47.9):
+  - The carries of `_car25519`, `_M_off` and `_modL` divided secret values
+    with `~/ 0x10000` / `~/ 256`, which compiled to SDIV (35 in the field
+    arithmetic, 1 in `_modL`); division latency can depend on its operands.
+    They now use `_floor16` / `_floor8`: an arithmetic shift natively (no
+    SDIV left in `_M_off`, `_pack25519`, `_modL`) and floating-point
+    division with floor under dart2js, where `>>` works on 32 bits. The
+    carries now round down, as TweetNaCl's `>> 16` does, instead of toward
+    zero; intermediate limbs can differ for negative values, but field
+    elements and every output are unchanged.
+  - `_core_salsa20` and `_core_hsalsa20` built `Int32List.fromList` from a
+    `List<int>` literal of the key, nonce and constant words. On
+    compressed-pointer builds (Android arm64) a word >= 2^30 was boxed, so a
+    branch and a heap allocation depended on key bits. The words are now
+    stored straight into `Int32List(16)`.
+  - Outputs are byte-identical to 0.6.0+calidalab.1 (X25519, Ed25519 with
+    seed keys and with the largest clamped scalar, XSalsa20-Poly1305;
+    240,000 outputs on the VM and 10,000 under dart2js).
+- `crypto_verify_64` compared only its first 32 bytes (`_vn(..., 32)`); it
+  compares all 64 now. Nothing in pinenacl calls it. Regression test:
+  `test/verify64_test.dart` (fails on calidalab.1 at byte 32).
+
 ## v0.6.0+calidalab.1 (fork: kennss/pinenacl-dart)
 - Fix Ed25519 signing for large secret scalars: `_modL` stored
   `16 * x[i] * L[k]` (up to about 2^31.2) into an `Int32List` before the carry
