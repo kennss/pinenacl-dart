@@ -1886,6 +1886,13 @@ class TweetNaCl {
     0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0x10
   ];
+
+  /// 2^48 and 2^48 / 256: a multiple of 256 far above any |v| in _modL
+  /// (below 2^35) whose sum with v stays below 2^53 (exact on the web).
+  /// Literals, not shifts: 1 << 48 is 0 on the web.
+  static const int _modLCarryBias = 0x1000000000000;
+  static const int _modLCarryBiasQuotient = 0x10000000000;
+
   static void _modL(Uint8List r, final int roff, Int32List x) {
     int carry;
     int i, j;
@@ -1893,9 +1900,16 @@ class TweetNaCl {
     for (i = 63; i >= 32; --i) {
       carry = 0;
       for (j = i - 32; j < i - 12; ++j) {
-        x[j] += carry - 16 * x[i] * _L[j - (i - 32)];
-        carry = (x[j] + 128) >> 8;
-        x[j] -= carry << 8;
+        // x is an Int32List, but TweetNaCl's x is i64: 16 * x[i] * _L[..] can
+        // exceed 2^31 (rows 51-53 for large scalars), and storing it first
+        // would wrap it to 32 bits and give a wrong S. Compute in a local int
+        // and store only the normalised byte-sized remainder.
+        // The carry is floor((v + 128) / 256), computed with an exact
+        // positive bias and ~/ instead of >> so it also holds on the web,
+        // where >> works on 32 bits only.
+        final v = x[j] + carry - 16 * x[i] * _L[j - (i - 32)];
+        carry = (v + 128 + _modLCarryBias) ~/ 256 - _modLCarryBiasQuotient;
+        x[j] = v - carry * 256;
       }
       x[j] += carry;
       x[i] = 0;

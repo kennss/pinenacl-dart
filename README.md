@@ -1,5 +1,18 @@
 # PineNaCl
 
+> **Fork note (kennss/pinenacl-dart).** This fork carries one fix on top of
+> pinenacl 0.6.0: Ed25519 signing gave a wrong S for large secret scalars
+> (`_modL` overflowed an `Int32List`; see CHANGELOG, v0.6.0+calidalab.1). The
+> upstream repository has had no commits since 2024-08. Use it as a git
+> dependency pinned to a tag:
+>
+> ```yaml
+> pinenacl:
+>   git:
+>     url: https://github.com/kennss/pinenacl-dart.git
+>     ref: v0.6.0+calidalab.1
+> ```
+
 [![Pub Version (stable)](https://img.shields.io/pub/v/pinenacl?color=important&label=pub%20stable&logo=dart)](https://pub.dartlang.org/packages/pinenacl) [![Pub Version (including pre-releases)](https://img.shields.io/pub/v/pinenacl?color=blueviolet&label=pub%20prerelease&include_prereleases&logo=dart)](https://pub.dartlang.org/packages/pinenacl) [![Dart](https://github.com/ilap/pinenacl-dart/workflows/Dart/badge.svg)](https://github.com/ilap/pinenacl-dart/actions?query=workflow%3A%22Dart%22) [![Publish to pub.dev](https://github.com/ilap/pinenacl-dart/actions/workflows/publish.yml/badge.svg)](https://github.com/ilap/pinenacl-dart/actions/workflows/publish.yml)
 
 

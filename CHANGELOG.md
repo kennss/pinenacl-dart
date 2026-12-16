@@ -1,4 +1,15 @@
 # Changelog
+## v0.6.0+calidalab.1 (fork: kennss/pinenacl-dart)
+- Fix Ed25519 signing for large secret scalars: `_modL` stored
+  `16 * x[i] * L[k]` (up to about 2^31.2) into an `Int32List` before the carry
+  was taken from it, so the value wrapped to 32 bits and the signature's S was
+  wrong (the signature then failed verification). TweetNaCl keeps that array
+  as i64. The sum is now computed in a local int and only the normalised
+  remainder is stored; the carry uses an exact floor division instead of `>>`
+  so the fix also holds under dart2js. Signatures that were correct before are
+  byte-identical. Regression test: `test/modl_overflow_test.dart`.
+- Not published to pub.dev; the pub.dev publish workflow is removed in this fork.
+
 ## v0.6.0
 - Updated for the 3.x SDK version.
 - Updated CI
